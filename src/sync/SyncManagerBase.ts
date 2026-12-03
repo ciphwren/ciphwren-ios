@@ -63,6 +63,9 @@ export abstract class SyncManagerBase<T extends PimType, N extends NativeBase> {
   }
 
   // FIXME: Remove these parameters, we should just get them inside.
+  // Returns the error when the server refused the changes made on the device (e.g. a read-only
+  // account whose subscription ended): they stay on the device, and the server's changes are still
+  // pulled.
   public async sync() {
 
     if (__DEV__) {
@@ -72,10 +75,19 @@ export abstract class SyncManagerBase<T extends PimType, N extends NativeBase> {
     syncUpdate(`Syncing journal list (${this.collectionTypeDisplay})`);
     await this.syncJournalList();
     syncUpdate(`Pushing changes (${this.collectionTypeDisplay})`);
-    await this.syncPush();
+    let refused: Etebase.PermissionDeniedError | undefined;
+    try {
+      await this.syncPush();
+    } catch (e) {
+      if (!(e instanceof Etebase.PermissionDeniedError)) {
+        throw e;
+      }
+      refused = e;
+    }
     syncUpdate(`Pulling changes (${this.collectionTypeDisplay})`);
     await this.syncPull();
     syncUpdate(`Finished sync (${this.collectionTypeDisplay})`);
+    return refused;
   }
 
   public async clearDeviceCollections() {

@@ -24,10 +24,22 @@ import { SyncManagerTaskList } from "./SyncManagerTaskList";
 import { credentialsSelector } from "../credentials";
 import { startTask } from "../helpers";
 
+// Shown (once) when the server doesn't take this device's changes, e.g. when the account's
+// subscription ended and the account is read only: the changes stay on the device, waiting
+export class ChangesRefusedError extends Error {
+  constructor(message: string) {
+    super(message);
+    Object.setPrototypeOf(this, ChangesRefusedError.prototype);
+    this.name = "ChangesRefusedError";
+  }
+}
 
 const cachedSyncManager = new Map<string, SyncManager | LegacySyncManager>();
 export class SyncManager {
   private COLLECTION_TYPES = ["etebase.vcard", "etebase.vevent", "etebase.vtodo"];
+  // The error last shown from a sync ("name: message"), which later syncs don't show again until
+  // one works (otherwise it would be shown again after every sync)
+  private shownError?: string;
   private BATCH_SIZE = 40;
 
   public static getManager(etebase: Etebase.Account): SyncManager {
@@ -129,6 +141,15 @@ export class SyncManager {
     return true;
   }
 
+  // Shows an error from a sync, unless it's the one shown last
+  private showError(e: Error) {
+    const key = `${e.name}: ${e.message}`;
+    if (key !== this.shownError) {
+      this.shownError = key;
+      store.dispatch(addError(e));
+    }
+  }
+
   public async sync(alwaysThrowErrors = false) {
     const keepAwakeTag = "SyncManager";
     const taskId = beginBackgroundTask("Sync");
@@ -151,12 +172,18 @@ export class SyncManager {
       const storeState = store.getState() as unknown as StoreState;
       const etebase = (await credentialsSelector(storeState))!;
 
+      let refused: Etebase.PermissionDeniedError | undefined;
       for (const syncManager of this.managers.map((ManagerClass) => new ManagerClass(etebase))) {
         await syncManager.init();
         if (!syncManager.canSync) {
           continue;
         }
-        await syncManager.sync();
+        refused = (await syncManager.sync()) ?? refused;
+      }
+      if (refused) {
+        this.showError(new ChangesRefusedError(refused.message || "Permission denied"));
+      } else {
+        this.shownError = undefined;
       }
     } catch (e) {
       if (alwaysThrowErrors) {
@@ -166,12 +193,15 @@ export class SyncManager {
       if (e instanceof Etebase.NetworkError) {
         // Ignore network errors
         return false;
+      } else if (e instanceof Etebase.PermissionDeniedError) {
+        this.showError(e);
+        return false;
       } else if (e instanceof Etebase.HttpError) {
         switch (e.status) {
           case 401: // INVALID TOKEN
           case 403: // FORBIDDEN
           case 503: // UNAVAILABLE
-            store.dispatch(addError(e));
+            this.showError(e);
             return false;
         }
       }
