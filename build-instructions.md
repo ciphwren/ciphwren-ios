@@ -6,6 +6,8 @@ These are high-level instructions for building the app.
 2. From the `ios` directory run `pod install`
 3. Build from xcode
 
+Or run `scripts/mac-build.sh`, which does all of it (and the checks) for the simulator, unsigned, and writes a log to send back when it fails. Its header lists the options.
+
 # Update deploy version (and include a new bundle)
 
 Before doing the above build do the following:
