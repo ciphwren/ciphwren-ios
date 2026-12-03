@@ -19,7 +19,8 @@ import { logger, LogLevel, getLogs } from "./logging";
 import Container from "./widgets/Container";
 import { expo } from "../app.json";
 import * as C from "./constants";
-import { setSettings, addError, popError, loginEb } from "./store/actions";
+import { setSettings, addError, popError, clearErros, loginEb } from "./store/actions";
+import { ChangesRefusedError } from "./sync/SyncManager";
 import LogoutDialog from "./LogoutDialog";
 import ConfirmationDialog from "./widgets/ConfirmationDialog";
 import PasswordInput from "./widgets/PasswordInput";
@@ -122,7 +123,7 @@ function ErrorBoundaryInner(props: React.PropsWithChildren<{ error: Error | unde
   const [logs, setLogs] = React.useState<string>();
 
   const errors = props.error ? stateErrors.concat(props.error) : stateErrors;
-  const fatalErrors = errors.filterNot((error) => error instanceof Etebase.PermissionDeniedError || error instanceof Etebase.HttpError || error instanceof Etebase.UnauthorizedError);
+  const fatalErrors = errors.filterNot((error) => error instanceof Etebase.PermissionDeniedError || error instanceof Etebase.HttpError || error instanceof Etebase.UnauthorizedError || error instanceof ChangesRefusedError);
 
   React.useEffect(() => {
     getLogs().then((value) => setLogs(value.join("\n")));
@@ -169,17 +170,33 @@ function ErrorBoundaryInner(props: React.PropsWithChildren<{ error: Error | unde
         <SessionExpiredDialog />
       );
     } else {
+      const more = errors.count() > 1;
       nonFatalErrorDialog = (
         <ConfirmationDialog
-          title={`Error (${errors.count()} remaining)`}
+          title={(error instanceof ChangesRefusedError) ? "Changes can't be uploaded" : (more) ? `Error (${errors.count()} remaining)` : "Error"}
           visible={!!error}
           onOk={() => {
             store.dispatch(popError());
           }}
+          labelCancel="Dismiss all"
+          onCancel={(more) ? () => {
+            store.dispatch(clearErros());
+          } : undefined}
         >
-          <Paragraph>
-            {error.toString()}
-          </Paragraph>
+          {(error instanceof ChangesRefusedError) ? (
+            <>
+              <Paragraph>
+                The server doesn't accept changes from this account at the moment ({error.message}). This happens, for example, when the account's subscription has ended.
+              </Paragraph>
+              <Paragraph>
+                Your contacts, calendars and reminders on this device are still synced from the server. Changes made on this device stay here, and are uploaded once the server accepts them again.
+              </Paragraph>
+            </>
+          ) : (
+            <Paragraph>
+              {error.toString()}
+            </Paragraph>
+          )}
         </ConfirmationDialog>
       );
     }

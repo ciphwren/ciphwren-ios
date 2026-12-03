@@ -147,7 +147,8 @@ export const collections = handleActions(
       actions.collectionUpload,
       actions.unsetCacheCollection
     ).toString()]: (state: CacheCollectionsData, action: ActionMeta<{ cache: CacheCollection }, { colUid: string, deleted: boolean }>) => {
-      if (action.payload !== undefined) {
+      // (a failed upload has the error as its payload)
+      if ((action.payload !== undefined) && !action.error) {
         if (action.meta.deleted) {
           return state.remove(action.meta.colUid);
         } else {
@@ -171,7 +172,8 @@ export const items = handleActions(
     ).toString()]: (state: CacheItemsData, action_: any) => {
       // Fails without it for some reason
       const action = action_ as ActionMeta<{ cache: CacheItem }[], { colUid: string, items: Etebase.Item[] }>;
-      if (action.payload !== undefined) {
+      // (a failed batch has the error as its payload)
+      if ((action.payload !== undefined) && !action.error) {
         const colState = state.get(action.meta.colUid)!.withMutations((colState) => {
           let i = 0;
           for (const item of action.meta.items) {
@@ -188,7 +190,7 @@ export const items = handleActions(
       actions.collectionUpload,
       actions.unsetCacheCollection
     ).toString()]: (state: CacheItemsData, action: ActionMeta<any, { colUid: string, deleted: boolean }>) => {
-      if (action.payload !== undefined) {
+      if ((action.payload !== undefined) && !action.error) {
         if (action.meta.deleted) {
           return state.remove(action.meta.colUid);
         } else {
@@ -213,7 +215,7 @@ export const decryptedCollections = handleActions(
       actions.collectionUpload,
       actions.unsetCacheCollection
     ).toString()]: (state: DecryptedCollectionsData, action: ActionMeta<DecryptedCollection, { colUid: string, deleted: boolean }>) => {
-      if (action.payload !== undefined) {
+      if ((action.payload !== undefined) && !action.error) {
         if (action.meta.deleted) {
           return state.remove(action.meta.colUid);
         } else {
@@ -237,7 +239,7 @@ export const decryptedItems = handleActions(
     ).toString()]: (state: DecryptedItemsData, action_: any) => {
       // Fails without it for some reason
       const action = action_ as ActionMeta<DecryptedItem[], { colUid: string, items: Etebase.Item[] }>;
-      if (action.payload !== undefined) {
+      if ((action.payload !== undefined) && !action.error) {
         const colState = state.get(action.meta.colUid)!.withMutations((colState) => {
           let i = 0;
           for (const item of action.meta.items) {
@@ -254,7 +256,7 @@ export const decryptedItems = handleActions(
       actions.collectionUpload,
       actions.unsetCacheCollection
     ).toString()]: (state: DecryptedItemsData, action: ActionMeta<any, { colUid: string, deleted: boolean }>) => {
-      if (action.payload !== undefined) {
+      if ((action.payload !== undefined) && !action.error) {
         if (action.meta.deleted) {
           return state.remove(action.meta.colUid);
         } else {
@@ -640,17 +642,26 @@ export const fetchCount = handleAction(
   0
 );
 
+// The same error again (e.g. from every sync) isn't added while it's still waiting to be seen:
+// thousands of them would pile up while the app stays open
+function withError(state: ErrorsData, error: Error) {
+  if (state.some((x) => (x.name === error.name) && (x.message === error.message))) {
+    return state;
+  }
+  return state.push(error);
+}
+
 export const errorsReducer = handleActions(
   {
-    [actions.performSync.toString()]: (state: ErrorsData, action: Action<any>) => {
+    [actions.performSync.toString()]: (state: ErrorsData, action: Action<Error>) => {
       if (action.error) {
-        return state.push(action.payload);
+        return withError(state, action.payload);
       }
 
       return state;
     },
     [actions.addError.toString()]: (state: ErrorsData, action: Action<Error>) => {
-      return state.push(action.payload);
+      return withError(state, action.payload);
     },
     [actions.popError.toString()]: (state: ErrorsData, _action: Action<any>) => {
       return state.pop();

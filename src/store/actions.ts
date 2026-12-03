@@ -482,7 +482,7 @@ export const popError = createAction(
 
 export const clearErros = createAction(
   "CLEAR_ERRORS",
-  (_etesync: CredentialsData) => {
+  () => {
     return true;
   }
 );
