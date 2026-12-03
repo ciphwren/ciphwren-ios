@@ -360,3 +360,7 @@ shellAppWorkspaces
 .env.development.local
 .env.test.local
 .env.production.local
+
+# scripts/mac-build.sh
+build-mac/
+build-mac-*.log
