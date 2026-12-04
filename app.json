@@ -9,7 +9,7 @@
       "ios"
     ],
     "version": "1.6.1",
-    "githubUrl": "https://github.com/nikossvnk/ciphwren-ios",
+    "githubUrl": "https://github.com/ciphwren/ciphwren-ios",
     "icon": "./assets/icon.png",
     "splash": {
       "image": "./assets/splash.png",
