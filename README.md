@@ -14,8 +14,11 @@ Secure, end-to-end encrypted, and privacy respecting sync for your contacts, cal
 
 # Overview
 
-The app syncs with an Etebase (or legacy EteSync) server that you run yourself: enter its URL
-(e.g. `https://etebase.example.com`) when logging in.
+By default the app syncs with the hosted Ciphwren server (`https://api.ciphwren.com/`); create an
+account at <https://app.ciphwren.com/signup>. More at <https://www.ciphwren.com/>.
+
+To use your own Etebase (or legacy EteSync) server, turn on "Advanced settings" on the login screen
+and enter its URL (e.g. `https://etebase.example.com`). See <https://www.ciphwren.com/self-host>.
 
 It's a separate app (`com.ciphwren.ios`) from EteSync's: an EteSync install doesn't update to it.
 
