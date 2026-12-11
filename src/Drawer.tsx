@@ -34,6 +34,16 @@ const menuItems = [
 
 const externalMenuItems = [
   {
+    title: "Website",
+    link: C.website,
+    icon: "web",
+  },
+  {
+    title: "FAQ",
+    link: C.faq,
+    icon: "help-circle",
+  },
+  {
     title: "Source code",
     link: C.sourceCode,
     icon: "home",

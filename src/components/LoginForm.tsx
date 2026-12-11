@@ -3,13 +3,15 @@
 
 import * as React from "react";
 
-import { Text, View, TextInput as NativeTextInput } from "react-native";
+import { Text, View, Linking, TextInput as NativeTextInput } from "react-native";
 import { Switch, Button, HelperText, Paragraph, TouchableRipple } from "react-native-paper";
 
 import Row from "../widgets/Row";
 import TextInput from "../widgets/TextInput";
 
 import PasswordInput from "../widgets/PasswordInput";
+
+import * as C from "../constants";
 
 interface FormErrors {
   username?: string;
@@ -36,8 +38,9 @@ export default function LoginForm(props: PropsType) {
   const serverRef = React.useRef<NativeTextInput>();
 
   function onSubmit() {
-    // There's no default server: the user must give theirs
-    const serverUrl = server.trim();
+    // Empty or hidden server field: the hosted Ciphwren server
+    const customServer = showAdvanced ? server.trim() : "";
+    const serverUrl = customServer || C.defaultServerUrl;
 
     const errors: FormErrors = {};
     const fieldRequired = "This field is required!";
@@ -46,11 +49,6 @@ export default function LoginForm(props: PropsType) {
     }
     if (!password) {
       errors.password = fieldRequired;
-    }
-    if (!serverUrl) {
-      errors.server = fieldRequired;
-      // The field is under the advanced settings, so show it with its error
-      setShowAdvanced(true);
     }
 
     setErrors(errors);
@@ -114,6 +112,12 @@ export default function LoginForm(props: PropsType) {
           </Row>
         </TouchableRipple>
 
+        {!showAdvanced && (
+          <HelperText type="info">
+            Uses the Ciphwren server (ciphwren.com) unless you set your own under Advanced settings.
+          </HelperText>
+        )}
+
         {showAdvanced && (
           <>
             <TextInput
@@ -149,6 +153,20 @@ export default function LoginForm(props: PropsType) {
           onPress={onSubmit}
         >
           <Text>Log In</Text>
+        </Button>
+
+        <Button
+          mode="text"
+          style={{ marginTop: 8 }}
+          onPress={() => { Linking.openURL(C.signupUrl) }}
+        >
+          <Text>Create a Ciphwren account</Text>
+        </Button>
+        <Button
+          mode="text"
+          onPress={() => { Linking.openURL(C.faq + "#forgot-password") }}
+        >
+          <Text>Forgot password?</Text>
         </Button>
       </View>
     </>
