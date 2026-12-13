@@ -7,7 +7,7 @@ pattern='(^|[^a-z0-9.-])([a-z0-9-]+\.)*(etesync|etebase)\.com'
 hits=$(git ls-files -z -s | awk -v RS='\0' -v ORS='\0' '$1 != "160000" { sub(/^[^\t]*\t/, ""); print }' |
   while IFS= read -r -d '' f; do
     case "$f" in
-      ChangeLog*|*/ChangeLog*|CHANGELOG*|*/CHANGELOG*|LICENSE*|*/LICENSE*|*.lock|package-lock.json|*/package-lock.json|changelogs/*|*/changelogs/*) continue ;;
+      scripts/check-names.sh|ChangeLog*|*/ChangeLog*|CHANGELOG*|*/CHANGELOG*|LICENSE*|*/LICENSE*|*.lock|package-lock.json|*/package-lock.json|changelogs/*|*/changelogs/*) continue ;;
     esac
     [ -f "$f" ] && grep -nIiEH "$pattern" -- "$f"
   done)
