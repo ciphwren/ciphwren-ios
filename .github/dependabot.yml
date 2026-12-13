@@ -1,0 +1,17 @@
+# Opens pull requests to update the dependencies. The Check workflow runs on them, so an update
+# that breaks the app is noticed before it is merged.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      npm:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
