@@ -26,7 +26,7 @@
     "etesync": "^0.3.1",
     "expo": "^36.0.0",
     "expo-background-fetch": "~8.0.0",
-    "expo-calendar": "~8.0.0",
+    "expo-calendar": "~58.0.8",
     "expo-contacts": "~8.0.0",
     "expo-random": "~8.0.0",
     "expo-secure-store": "^8.0.0",
