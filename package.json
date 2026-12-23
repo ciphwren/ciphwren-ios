@@ -19,7 +19,7 @@
     "@react-navigation/stack": "^5.0.5",
     "assert": "^1.4.1",
     "buffer": "^6.0.3",
-    "color": "^3.1.2",
+    "color": "^5.0.3",
     "constants": "^0.0.2",
     "crypto": "git+https://github.com/etesync/expo-crypto",
     "etebase": "https://github.com/ciphwren/etebase-js/releases/download/v0.44.4/ciphwren-etebase-0.44.4.tgz",
