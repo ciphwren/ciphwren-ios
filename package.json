@@ -18,7 +18,7 @@
     "@react-navigation/native": "^5.0.5",
     "@react-navigation/stack": "^5.0.5",
     "assert": "^1.4.1",
-    "buffer": "^5.2.1",
+    "buffer": "^6.0.3",
     "color": "^3.1.2",
     "constants": "^0.0.2",
     "crypto": "git+https://github.com/etesync/expo-crypto",
